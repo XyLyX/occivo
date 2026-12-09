@@ -19,10 +19,10 @@
     const article=document.createElement("article");article.className="tile";
     const label=document.createElement("div");label.className="eyebrow";label.textContent=p.category||"Atelier Neuf";
     const title=document.createElement("h3");title.textContent=p.title+(p.variant?" · "+p.variant:"");
-    const price=document.createElement("p");price.textContent="AED "+Number(p.occivo_price_aed).toFixed(2);
+    const price=document.createElement("p");price.textContent="Indicative gift price: AED "+Number(p.occivo_price_aed).toFixed(2);
     const a=document.createElement("a");a.className="btn btn-primary";a.textContent="Enquire about this gift";
     a.href="/concierge.html?collection=atelier-neuf&product="+encodeURIComponent(p.product_id);
-    if(p.public_image_url){const img=document.createElement("img");img.src=p.public_image_url;img.alt=p.title;img.loading="lazy";img.style.cssText="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px";article.prepend(img)}article.append(label,title,price,a);root.append(article);
+    if(p.public_image_url){const img=document.createElement("img");img.src=p.public_image_url;img.alt=p.title;img.loading="lazy";img.style.cssText="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px";article.prepend(img)}const note=document.createElement("p");note.className="muted small";note.textContent="Availability, final price and delivery are confirmed by OCCIVO before any offer.";article.append(label,title,price,note,a);root.append(article);
    }
   }
   select.addEventListener("change",render);render();
