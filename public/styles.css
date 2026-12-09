@@ -122,7 +122,7 @@ main:has(.page-intro) .atelier-categories>p{margin:9px 0 0}
  position:relative;z-index:2;box-sizing:border-box;
  display:flex;flex-direction:column;justify-content:center;
  width:55%;max-width:720px;min-width:0;
- padding:36px 32px 36px max(24px,calc((100vw - 1120px)/2));
+ padding:36px 32px 36px clamp(24px,calc((100vw - 1120px)/2),120px);
 }
 .hero-section h1{font-size:clamp(3rem,4.5vw,4.65rem);line-height:1.01;margin:10px 0 12px;max-width:650px}
 .hero-section .lead{font-size:clamp(.94rem,1.15vw,1.05rem);line-height:1.55;margin:0 0 8px;max-width:570px}
