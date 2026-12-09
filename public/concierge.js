@@ -60,3 +60,9 @@ form.addEventListener("submit",async event=>{
    button.disabled=false;button.textContent="Start my gifting conversation →";
  }
 });
+// Preserve a visitor's own homepage gifting idea in the existing intake form.
+const initialBrief=new URLSearchParams(location.search).get("brief");
+if(initialBrief){
+ const notes=document.getElementById("other-notes");
+ if(notes){notes.value=initialBrief.slice(0,500);const deeper=document.getElementById("deeper");if(deeper)deeper.open=true;}
+}
