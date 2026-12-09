@@ -16,6 +16,11 @@ function sync(){
 }
 for(const id of ["recipient","occasion","destination","presentation"])$(id).addEventListener("change",sync);
 sync();
+const selectedProduct=new URLSearchParams(location.search).get("product");
+const selectedCollection=new URLSearchParams(location.search).get("collection");
+if(selectedCollection==="atelier-neuf"&&selectedProduct&&/^AN-\\d{4}$/.test(selectedProduct)){
+ const notes=document.querySelector("[name=other_notes]");if(notes)notes.value=("Atelier Neuf product enquiry: "+selectedProduct+"\\n"+notes.value).slice(0,500);
+}
 const trim=(name,max=250)=>String(new FormData(form).get(name)||"").trim().slice(0,max);
 form.addEventListener("submit",async event=>{
  event.preventDefault();sync();

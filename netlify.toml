@@ -7,6 +7,16 @@
   to = "/.netlify/functions/recommend"
   status = 200
 
+[[redirects]]
+  from = "/api/atelier-catalogue"
+  to = "/.netlify/functions/atelier-catalogue"
+  status = 200
+
+[[redirects]]
+  from = "/api/curated-gift-request"
+  to = "/.netlify/functions/curated-gift-request"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
