@@ -114,13 +114,18 @@ main:has(.page-intro) .atelier-categories>p{margin:9px 0 0}
  position:relative;display:flex;align-items:center;gap:0;
  width:100%;max-width:none;margin:0;padding:0;min-height:600px;
  background-color:#F7F3EC;
- background-image:
-  linear-gradient(90deg,#F7F3EC 0%,rgba(247,243,236,.99) 34%,rgba(247,243,236,.90) 49%,rgba(247,243,236,.30) 67%,rgba(247,243,236,0) 83%),
-  url('/assets/occivo-cinematic-hero.png');
- background-size:100% 100%,clamp(850px,66vw,1250px) auto;
- background-position:center,right center;
- background-repeat:no-repeat;
+ background-image:none;
+ overflow:hidden;
  border-bottom:1px solid #D6C9B6;
+}
+
+/* The photo is its own full-height layer. Its left edge is masked into ivory,
+   avoiding the rectangular image panel caused by sizing a background image. */
+.hero-section.hero::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url('/assets/occivo-cinematic-hero.png') right center / auto 100% no-repeat;
+ -webkit-mask-image:linear-gradient(to right,transparent 12%,rgba(0,0,0,.05) 32%,rgba(0,0,0,.45) 53%,#000 78%);
+ mask-image:linear-gradient(to right,transparent 12%,rgba(0,0,0,.05) 32%,rgba(0,0,0,.45) 53%,#000 78%);
 }
 .hero-section .hero-content{
  position:relative;z-index:2;box-sizing:border-box;
@@ -142,6 +147,7 @@ main:has(.page-intro) .atelier-categories>p{margin:9px 0 0}
 .process-section{background:#EFE7DA}
 @media(max-width:900px){
  .hero-section.hero{display:flex;flex-direction:column;align-items:stretch;min-height:0;background:#F7F3EC;background-image:none}
+ .hero-section.hero::before{content:none}
  .hero-section .hero-content{flex:none;width:100%;max-width:none;margin:0;padding:28px max(20px,calc((100vw - 760px)/2)) 24px}
  .hero-section h1{font-size:clamp(3rem,7vw,4.7rem);max-width:720px}
  .hero-section .hero-image-wrapper{display:block;position:relative;width:100%;height:340px;min-height:0;overflow:hidden;background:#3A2E26}
