@@ -22,7 +22,7 @@
     const price=document.createElement("p");price.textContent="AED "+Number(p.occivo_price_aed).toFixed(2);
     const a=document.createElement("a");a.className="btn btn-primary";a.textContent="Enquire about this gift";
     a.href="/concierge.html?collection=atelier-neuf&product="+encodeURIComponent(p.product_id);
-    article.append(label,title,price,a);root.append(article);
+    if(p.public_image_url){const img=document.createElement("img");img.src=p.public_image_url;img.alt=p.title;img.loading="lazy";img.style.cssText="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px";article.prepend(img)}article.append(label,title,price,a);root.append(article);
    }
   }
   select.addEventListener("change",render);render();
