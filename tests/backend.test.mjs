@@ -59,7 +59,9 @@ test("underage recipient requires age and no anonymous admin access",async()=>{
 test("homepage and intake have functional entry points and accessible landmarks",()=>{
  const home=readFileSync("public/index.html","utf8");
  const form=readFileSync("public/concierge.html","utf8");
- assert.match(home,/Start a gifting conversation/);
+ assert.match(home,/Tell us about your gift/);
+ assert.match(home,/name="brief"/);
+ assert.match(home,/action="\/concierge.html"/);
  assert.match(home,/href="\/concierge.html"/);
  assert.match(form,/id="gift-intake"/);
  assert.match(form,/id="customer-email"[^>]*required/);
