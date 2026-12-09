@@ -13,7 +13,7 @@ exports.handler=async(event)=>{
   const rows=await res.json();
   // Customer-facing exclusions. Preserve source records for audit and possible restoration.
   const excludedCategories=new Set(["Resins","Essential Oils","Incense","Service","Smudge Sticks"]);
-  const visibleRows=rows.filter(row=>!excludedCategories.has(row.category)).map(row=>row.category==="Kits & Gift Boxes"?{...row,public_image_url:"/assets/atelier-neuf/kits/"+row.product_id+".webp"}:row);
+  const visibleRows=rows.filter(row=>!excludedCategories.has(row.category)).map(row=>row.category==="Kits & Gift Boxes"?{...row,kit_image_url:"/assets/atelier-neuf/kits/"+row.product_id+".webp"}:row);
   return {statusCode:200,headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=60"},body:JSON.stringify({products:visibleRows})};
  }catch(e){return {statusCode:503,headers:{"Content-Type":"application/json","Cache-Control":"no-store"},body:JSON.stringify({error:"Catalogue temporarily unavailable"})}}
 };
