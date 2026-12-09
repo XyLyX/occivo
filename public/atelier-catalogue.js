@@ -8,6 +8,9 @@
   const response=await fetch("/api/atelier-catalogue",{cache:"no-store"});
   if(!response.ok)throw new Error("Unavailable");
   const result=await response.json();products=Array.isArray(result.products)?result.products:[];
+  // Defense in depth: do not render discontinued categories even with stale API data.
+  const excludedCategories=new Set(["Resins","Essential Oils","Incense","Service","Smudge Sticks"]);
+  products=products.filter(p=>!excludedCategories.has(p.category));
   const categories=[...new Set(products.map(p=>p.category).filter(Boolean))].sort();
   for(const cat of categories){const o=document.createElement("option");o.value=cat;o.textContent=cat;select.append(o)}
   function render(){
