@@ -34,3 +34,6 @@
 
 /* Fix image container dimensions across desktop and narrow mobile viewports */
 .hero-media{height:450px;min-height:0}.hero-photo{height:100%}@media(max-width:820px){.hero-media{height:325px;min-height:0}}
+
+/* Match the compact storefront on small screens. */
+@media(max-width:540px){.hero-media{height:190px;min-height:0}.hero-photo{border-radius:44% 44% 4px 4px}.microtrust{margin-top:10px}.intake-intro{padding-top:24px}.intake-shell{margin-bottom:32px}}
