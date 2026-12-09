@@ -11,6 +11,9 @@ exports.handler=async(event)=>{
   const res=await fetch(url+"/rest/v1/atelier_neuf_public_catalogue?"+params,{headers:{apikey:key,Authorization:"Bearer "+key,Accept:"application/json"}});
   if(!res.ok)throw new Error("Catalogue query failed");
   const rows=await res.json();
-  return {statusCode:200,headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=60"},body:JSON.stringify({products:rows})};
+  // Customer-facing exclusions. Preserve source records for audit and possible restoration.
+  const excludedCategories=new Set(["Resins","Essential Oils","Incense","Service","Smudge Sticks"]);
+  const visibleRows=rows.filter(row=>!excludedCategories.has(row.category));
+  return {statusCode:200,headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=60"},body:JSON.stringify({products:visibleRows})};
  }catch(e){return {statusCode:503,headers:{"Content-Type":"application/json","Cache-Control":"no-store"},body:JSON.stringify({error:"Catalogue temporarily unavailable"})}}
 };
