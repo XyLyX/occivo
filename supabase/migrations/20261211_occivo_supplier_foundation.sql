@@ -81,15 +81,15 @@ create policy supplier_self_read on public.occivo_suppliers for select to authen
 create policy supplier_self_create on public.occivo_suppliers for insert to authenticated
  with check(id=(select auth.uid()) and status='submitted');
 create policy supplier_self_update on public.occivo_suppliers for update to authenticated
- using(id=(select auth.uid()) or occivo_supplier.is_operator())
- with check(id=(select auth.uid()) or occivo_supplier.is_operator());
+ using(id=(select auth.uid()))
+ with check(id=(select auth.uid()));
 create policy product_self_read on public.occivo_supplier_products for select to authenticated
  using(supplier_id=(select auth.uid()) or occivo_supplier.is_operator());
 create policy product_self_create on public.occivo_supplier_products for insert to authenticated
  with check(supplier_id=(select auth.uid()) and status='draft' and gift_eligible=false);
 create policy product_self_update on public.occivo_supplier_products for update to authenticated
- using(supplier_id=(select auth.uid()) or occivo_supplier.is_operator())
- with check(supplier_id=(select auth.uid()) or occivo_supplier.is_operator());
+ using(supplier_id=(select auth.uid()))
+ with check(supplier_id=(select auth.uid()));
 create policy product_self_delete on public.occivo_supplier_products for delete to authenticated
  using(supplier_id=(select auth.uid()) and status='draft');
 create policy review_self_read on public.occivo_supplier_reviews for select to authenticated
