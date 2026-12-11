@@ -131,7 +131,9 @@ create or replace function occivo_supplier.guard_product() returns trigger
    end if;
    if not occivo_supplier.is_operator() then
      if old.supplier_id<>auth.uid() or old.status not in ('draft','needs_information')
-       or new.status not in (old.status,'submitted') or new.gift_eligible<>old.gift_eligible then
+       or (old.status='draft' and new.status not in ('draft','submitted'))
+       or (old.status='needs_information' and new.status not in ('needs_information','submitted'))
+       or new.gift_eligible<>old.gift_eligible then
        raise exception 'Product locked for review';
      end if;
    end if;
@@ -146,8 +148,17 @@ create or replace function occivo_supplier.guard_product() returns trigger
  if new.gift_eligible and (new.status<>'approved' or not occivo_supplier.is_operator()) then
    raise exception 'Gift eligibility requires operator approval';
  end if;
+ -- Prevent any supplier from injecting external URLs or another supplier's image paths.
+ if exists (select 1 from unnest(new.image_urls) u
+            where u !~ ('^' || new.supplier_id::text || '/' || new.id::text || '/[1-5]\\.(jpg|jpeg|png|webp) before insert or update or delete on public.occivo_supplier_products
+ for each row execute function occivo_supplier.guard_product();
+-- No public read policies, no payment capability, and no direct partner approval rights.
+commit;
+)) then
+   raise exception 'Use only your private supplier image paths';
+ end if;
  new.updated_at=now();return new;
- end $$;
+ end $;
 create trigger occivo_guard_product before insert or update or delete on public.occivo_supplier_products
  for each row execute function occivo_supplier.guard_product();
 -- No public read policies, no payment capability, and no direct partner approval rights.
