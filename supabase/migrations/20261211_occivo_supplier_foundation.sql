@@ -141,6 +141,12 @@ create or replace function occivo_supplier.guard_product() returns trigger
  if new.status<>'draft' and (not new.image_rights_confirmed or cardinality(new.image_urls)<1) then
    raise exception 'Product submission requires authorised imagery';
  end if;
+ -- A path string alone does not prove the image was uploaded to private storage.
+ if new.status in ('submitted','under_review','approved') and exists (
+   select 1 from unnest(new.image_urls) image_path
+   where not exists(select 1 from storage.objects o
+     where o.bucket_id='occivo-supplier-images' and o.name=image_path)
+ ) then raise exception 'Upload each image before submitting'; end if;
  if new.status='approved' and not exists(select 1 from public.occivo_suppliers
      where id=new.supplier_id and status='approved') then
    raise exception 'Supplier must be approved first';
