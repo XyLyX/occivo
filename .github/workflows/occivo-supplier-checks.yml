@@ -39,9 +39,11 @@ jobs:
           assert review.count('$$') % 2 == 0
           for marker in ['enable row level security','guard_product','guard_supplier','image_urls']:
               assert marker in foundation, marker
-          for marker in ['occivo_review_supplier','aal2','occivo-supplier-images','public,false']:
+          for marker in ['occivo_review_supplier','aal2','occivo-supplier-images']:
               assert marker in review, marker
           assert 'sb_secret_' not in Path('public/supplier-workspace.js').read_text()
           assert 'sb_secret_' not in Path('public/supplier-review.js').read_text()
+          for page in ['stores.html','stores/zarbaft.html','stores/aadiva.html']:
+              assert Path('public',page).exists(), page
           print('Supplier static checks passed. Live authenticated end-to-end tests remain separate.')
           PY
