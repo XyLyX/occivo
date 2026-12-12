@@ -156,7 +156,7 @@ create or replace function occivo_supplier.guard_product() returns trigger
  end if;
  -- Prevent any supplier from injecting external URLs or another supplier's image paths.
  if exists (select 1 from unnest(new.image_urls) u
-            where u !~ ('^' || new.supplier_id::text || '/' || new.id::text || '/[1-5]\\.(jpg|jpeg|png|webp) before insert or update or delete on public.occivo_supplier_products
+            where u !~ ('^' || new.supplier_id::text || '/' || new.id::text || '/[1-5]\.(jpg|jpeg|png|webp) before insert or update or delete on public.occivo_supplier_products
  for each row execute function occivo_supplier.guard_product();
 -- No public read policies, no payment capability, and no direct partner approval rights.
 commit;
