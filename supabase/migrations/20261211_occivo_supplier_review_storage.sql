@@ -42,7 +42,7 @@ create policy occivo_supplier_image_read on storage.objects for select to authen
 create policy occivo_supplier_image_upload on storage.objects for insert to authenticated
  with check(bucket_id='occivo-supplier-images'
    and split_part(name,'/',1)=(select auth.uid())::text
-   and name ~ ('^' || (select auth.uid())::text || '/[0-9a-f-]{36}/[1-5]\\.(jpg|jpeg|png|webp)$')
+   and name ~ ('^' || (select auth.uid())::text || '/[0-9a-f-]{36}/[1-5]\.(jpg|jpeg|png|webp)$')
    and exists(select 1 from public.occivo_supplier_products p
        where p.id::text=split_part(name,'/',2)
        and p.supplier_id=(select auth.uid()) and p.status in ('draft','needs_information')));
