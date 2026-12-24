@@ -1,0 +1,41 @@
+name: Nexscope UAE smoke test
+on:
+  push:
+    branches: [planning/dual-commerce-phase-0]
+    paths: ['.github/workflows/nexscope-smoke.yml']
+permissions: {}
+concurrency:
+  group: nexscope-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: One request without enrichment or retries
+        env:
+          NEXSCOPE_API_KEY: ${{ secrets.NEXSCOPE_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request
+          key=os.environ.get('NEXSCOPE_API_KEY')
+          if not key: raise SystemExit('Secret unavailable')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          req=urllib.request.Request('https://api.nexscope.ai/amazon/search',data=json.dumps({'amazonDomain':'amazon.ae','keyword':'luxury housewarming gift','page':1,'includeSellerSpriteData':False}).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'},method='POST')
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=60) as r:
+                  result=json.load(r)
+          except Exception as e:
+              raise SystemExit('Request failed: '+type(e).__name__)
+          if result.get('code') != 0: raise SystemExit('Provider did not confirm success')
+          data=result.get('data')
+          if not isinstance(data,dict) or not isinstance(data.get('products'),list): raise SystemExit('Unexpected response schema')
+          products=data['products']
+          print('Provider accepted request; products:',len(products))
+          print('Rows with numeric nonnegative monthly sales:',sum(isinstance(p,dict) and isinstance(p.get('monthlySalesUnits'),(int,float)) and p['monthlySalesUnits']>=0 for p in products))
+          print('Rows with numeric price:',sum(isinstance(p,dict) and isinstance(p.get('extractedPrice'),(int,float)) for p in products))
+          cost=data.get('costToken')
+          print('Reported costToken:',cost if type(cost) is int else 'unavailable')
+          PY
