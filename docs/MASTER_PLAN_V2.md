@@ -1,4 +1,6 @@
 # OCCIVO master plan V2 — 2026-12-24
+
+> Superseded by [Master Plan V3](MASTER_PLAN_V3.md) dated 2026-12-25. Retained for historical reference.
 Supersedes conflicting strategic provisions in earlier plans. One premium occasion-first commerce house; two discovery modes: autonomous AI discovery and human-led curation. Shared evidence, quality and fulfilment standards; independent supplier banks and divisional economics. Primary revenue premium product and corporate gifting margins; secondary bespoke concierge and selective premium partnerships. No public affiliate marketplace, coupon commerce or mass-market catalogue. Service names and revenue percentages remain provisional.
 
 ## Architecture
