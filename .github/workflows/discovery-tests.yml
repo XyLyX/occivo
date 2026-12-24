@@ -1,0 +1,20 @@
+name: Discovery offline tests
+on:
+  push:
+    branches: [planning/dual-commerce-phase-0]
+  pull_request:
+    paths: ['research/live-discovery/**', '.github/workflows/discovery-tests.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test research/live-discovery/core.test.mjs research/live-discovery/integration.test.mjs
