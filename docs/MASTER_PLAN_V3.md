@@ -2,7 +2,7 @@
 Supersedes conflicting strategic provisions in V2 and earlier plans. OCCIVO remains a premium occasion-first house with AI-driven discovery and human-led curation. O4B Vault is a separate value-commerce brand. OM4Biz Global Services is the strategic ecosystem alignment; legal ownership and endorsement authorization must be confirmed before public use.
 
 ## Brand decisions
-- O4B Vault; expanded identity Offers for Business; selected domain o4bvault.com (registration and trademark clearance pending).
+- O4B Vault; expanded identity Offers for Business; selected domain o4bvault.com (purchase confirmed by founder on 2026-12-25; DNS, deployment and trademark clearance pending).
 - Tagline: Unlock Commercial Value. Intended endorsement: An OM4Biz Global Services Venture.
 - Midnight charcoal, champagne gold and ivory; final accessible design tokens to be approved.
 - B2B Scoop and B2B Steals retired. OCCIVO retains its own warm editorial identity.
