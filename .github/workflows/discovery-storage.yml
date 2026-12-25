@@ -49,3 +49,8 @@ jobs:
             if (select count(*) from occivo_intelligence.credit_reservations) <> 1 then raise exception 'Failed reservation persisted'; end if;
           end $$;
           SQL
+
+      - name: Verify secondary opportunity bank
+        run: |
+          psql -v ON_ERROR_STOP=1 -f research/live-discovery/opportunity-bank.sql
+          psql -v ON_ERROR_STOP=1 -f research/live-discovery/opportunity-bank.test.sql
