@@ -17,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test research/live-discovery/core.test.mjs research/live-discovery/integration.test.mjs
+      - run: node --test research/live-discovery/core.test.mjs research/live-discovery/integration.test.mjs research/live-discovery/secondary-routing.test.mjs
