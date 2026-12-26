@@ -1,0 +1,40 @@
+name: Nexscope diagnostic
+on:
+  push:
+    branches: [planning/dual-commerce-phase-0]
+    paths: ['.github/workflows/nexscope-diagnostic.yml']
+permissions: {}
+jobs:
+  diagnostic:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          NEXSCOPE_API_KEY: ${{ secrets.NEXSCOPE_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error
+          key=os.environ.get('NEXSCOPE_API_KEY','').strip()
+          if not key: raise SystemExit('Secret unavailable')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          req=urllib.request.Request('https://api.nexscope.ai/amazon/search',data=json.dumps({'amazonDomain':'amazon.ae','keyword':'luxury housewarming gift','page':1,'includeSellerSpriteData':False}).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'},method='POST')
+          try:
+              r=urllib.request.build_opener(NoRedirect()).open(req,timeout=60)
+          except urllib.error.HTTPError as e:
+              r=e
+          with r:
+              print('HTTP status:',r.status)
+              result=json.load(r)
+          code=result.get('code')
+          print('Provider code:',code if type(code) is int else 'non-integer or absent')
+          print('Data type:',type(result.get('data')).__name__)
+          if code != 0: raise SystemExit('Provider success not confirmed')
+          data=result.get('data')
+          if isinstance(data,dict):
+              products=data.get('products')
+              print('Product count:',len(products) if isinstance(products,list) else 'unavailable')
+              cost=data.get('costToken')
+              print('Reported cost:',cost if type(cost) is int else 'unavailable')
+          PY

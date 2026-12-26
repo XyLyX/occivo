@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {decide} from './decision.mjs';
+import {createNexscope,normalizeEstimate} from './nexscope.mjs';
+test('empty decision fails closed',()=>{const r=decide();assert.equal(r.status,'blocked');assert.equal(r.commercialActionAuthorized,false)});
+test('missing estimates are not zero',()=>{assert.equal(normalizeEstimate(-1),null);assert.equal(normalizeEstimate(0),0)});
+const config={search:{url:'https://api.nexscope.ai/mock-test',markets:['ae'],credits:42}};
+test('unsupported UAE estimates consume no credits',async()=>{const n=createNexscope({budget:100,fetcher:()=>assert.fail('network')});assert.equal((await n.request({operation:'salesEstimates',market:'ae'})).status,'unsupported');assert.equal(n.remaining(),100)});
+test('missing key blocks network',async()=>{const n=createNexscope({approvedEndpoints:config,budget:100,fetcher:()=>assert.fail('network')});assert.equal((await n.request({operation:'search',market:'ae'})).status,'blocked')});
+test('budget blocks request and response stays unverified',async()=>{let calls=0;const n=createNexscope({key:'fixture',approvedEndpoints:config,budget:42,fetcher:async()=>{calls++;return {ok:true,json:async()=>({code:0,data:[]})}}});assert.equal((await n.request({operation:'search',market:'ae'})).status,'received_unverified');assert.equal((await n.request({operation:'search',market:'ae'})).status,'blocked');assert.equal(calls,1)});
+test('foreign host blocked',async()=>{const n=createNexscope({key:'fixture',approvedEndpoints:{search:{...config.search,url:'https://example.com'}},budget:100,fetcher:()=>assert.fail('network')});assert.equal((await n.request({operation:'search',market:'ae'})).status,'blocked')});

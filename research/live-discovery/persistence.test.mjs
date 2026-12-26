@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {priceTier} from './pricing.mjs';
+import {createOpportunityService} from './opportunity-service.mjs';
+import {createOpportunityRepository} from './opportunity-repository.mjs';
+const costs={quantity:100,unit:2500,freight:85000,duty:0,tax:0,packaging:0,fulfilment:0,fees:0,returns:0,marketing:0,saleRevenue:490000};
+test('integer fils pricing',()=>{const r=priceTier(costs);assert.equal(r.totalCostFils,335000);assert.equal(r.contributionFils,155000);assert.equal(r.publicationAuthorized,false)});
+test('loss blocked',()=>assert.equal(priceTier({...costs,saleRevenue:100}).status,'blocked'));
+test('missing costs held',()=>assert.equal(priceTier({...costs,freight:undefined}).status,'pending_evidence'));
+test('fractional quantity held',()=>assert.equal(priceTier({...costs,quantity:1.5}).status,'pending_evidence'));
+test('non-MFA founder denied before storage',async()=>{const s=createOpportunityService({authenticate:async()=>({id:'f',role:'founder',aal:'aal1'}),repository:{withCandidateTransaction(){assert.fail('storage accessed')}}});await assert.rejects(s.assess({opportunityId:'p',runId:'r'}),/Forbidden/)});
+test('transaction rollback and release on failure',async()=>{const calls=[];const repo=createOpportunityRepository({pool:{connect:async()=>({query:async(sql)=>{calls.push(sql);return {rowCount:1}},release:()=>calls.push('release')})},loadSnapshot:async()=>{throw new Error('snapshot failure')}});await assert.rejects(repo.withCandidateTransaction({opportunityId:'p',runId:'r'},tx=>tx.loadVerifiedSnapshot()),/snapshot failure/);assert.deepEqual(calls.slice(-2),['ROLLBACK','release'])});
+test('missing candidate cannot proceed',async()=>{const calls=[];const repo=createOpportunityRepository({pool:{connect:async()=>({query:async(sql)=>{calls.push(sql);return {rowCount:0}},release:()=>calls.push('release')})},loadSnapshot:async()=>assert.fail()});await assert.rejects(repo.withCandidateTransaction({opportunityId:'p',runId:'r'},()=>assert.fail()),/Candidate not found/);assert.deepEqual(calls.slice(-2),['ROLLBACK','release'])});

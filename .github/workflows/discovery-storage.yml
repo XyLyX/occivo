@@ -1,0 +1,58 @@
+name: Discovery storage tests
+on:
+  push:
+    branches: [planning/dual-commerce-phase-0]
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-test-only
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: local-test-only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply isolated schema
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated;'
+          psql -v ON_ERROR_STOP=1 -f research/live-discovery/storage.sql
+      - name: Verify safeguards
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if has_schema_privilege('anon','occivo_intelligence','USAGE') or has_schema_privilege('authenticated','occivo_intelligence','USAGE') then raise exception 'Unexpected schema access'; end if;
+            if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='occivo_intelligence' and c.relkind='r' and c.relrowsecurity) <> 5 then raise exception 'RLS missing'; end if;
+            insert into occivo_intelligence.credit_budget values ('fixture',100);
+            if not occivo_intelligence.reserve_credit('00000000-0000-0000-0000-000000000001','fixture',60,'test') then raise exception 'Reservation failed'; end if;
+            if occivo_intelligence.reserve_credit('00000000-0000-0000-0000-000000000001','fixture',60,'test') then raise exception 'Duplicate accepted'; end if;
+            begin
+              perform occivo_intelligence.reserve_credit('00000000-0000-0000-0000-000000000002','fixture',50,'test');
+              raise exception 'Overspend accepted';
+            exception when raise_exception then
+              if sqlerrm <> 'Insufficient credits' then raise; end if;
+            end;
+            if (select available from occivo_intelligence.credit_budget where provider='fixture') <> 40 then raise exception 'Incorrect balance'; end if;
+            if (select count(*) from occivo_intelligence.credit_reservations) <> 1 then raise exception 'Failed reservation persisted'; end if;
+          end $$;
+          SQL
+
+      - name: Verify secondary opportunity bank
+        run: |
+          psql -v ON_ERROR_STOP=1 -f research/live-discovery/opportunity-bank.sql
+          psql -v ON_ERROR_STOP=1 -f research/live-discovery/opportunity-bank.test.sql
+
+          psql -v ON_ERROR_STOP=1 -f research/live-discovery/opportunity-audit.sql

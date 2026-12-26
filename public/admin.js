@@ -23,7 +23,7 @@ function claims(){try{return JSON.parse(atob(jwt.split(".")[1].replace(/-/g,"+")
 async function enterMfa(){
  const user=await auth("user");
  if(!user.email_confirmed_at)throw Error("Administrator email verification is required.");
- if(claims().aal==="aal2"){show("dashboard");el("logout").classList.remove("hidden");await list();await loadWatchtower();return;}
+ if(claims().aal==="aal2"){show("dashboard");el("logout").classList.remove("hidden");await list();await loadWatchtower();await loadIntelligence();return;}
  // Match Supabase's mfa.listFactors(): MFA factors arrive in GET /user.
  // GET /auth/v1/factors is unsupported and returns HTTP 405.
  const factors=Array.isArray(user.factors)?user.factors:[];
@@ -43,7 +43,7 @@ async function enterMfa(){
  show("mfa-panel");el("mfa-code").focus();
 }
 function signout(){
- const old=jwt;jwt="";factorId="";selectedId="";el("password").value="";el("mfa-code").value="";
+ el("curated-enquiry-list").replaceChildren();tell("intelligence-status","Not loaded.");const old=jwt;jwt="";factorId="";selectedId="";el("password").value="";el("mfa-code").value="";
  el("logout").classList.add("hidden");show("login-panel");tell("login-message","Signed out.");
  if(old)auth("logout",{method:"POST",token:old}).catch(()=>{});
 }
@@ -69,7 +69,7 @@ el("mfa-form").addEventListener("submit",async e=>{
   if(verified.access_token)jwt=verified.access_token;
   if(claims().aal!=="aal2")throw Error("Second factor was not established");
   el("mfa-code").value="";el("mfa-qr").src="";el("mfa-qr").classList.add("hidden");
-  tell("mfa-message","");show("dashboard");el("logout").classList.remove("hidden");await list();await loadWatchtower();
+  tell("mfa-message","");show("dashboard");el("logout").classList.remove("hidden");await list();await loadWatchtower();await loadIntelligence();
  }catch(err){tell("mfa-message",err.message)}
 });
 el("mfa-cancel").addEventListener("click",signout);el("logout").addEventListener("click",signout);
@@ -110,7 +110,7 @@ async function details(id){
 el("update-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!selectedId)return;
  tell("dashboard-message","Saving…");
- try{await api("","PATCH",{id:selectedId,status:el("update-status").value,notes:el("internal-notes").value});await details(selectedId);await list();await loadWatchtower();tell("dashboard-message","Request updated. Watchtower flags will reconcile on the next scan.");}
+ try{await api("","PATCH",{id:selectedId,status:el("update-status").value,notes:el("internal-notes").value});await details(selectedId);await list();await loadWatchtower();await loadIntelligence();tell("dashboard-message","Request updated. Watchtower flags will reconcile on the next scan.");}
  catch(err){tell("dashboard-message",err.message)}
 });
 el("close-detail").addEventListener("click",()=>{el("request-detail").classList.add("hidden");selectedId="";el("refresh").focus()});
@@ -244,3 +244,17 @@ el("contact-form").addEventListener("change",()=>{
  // Operator changing the event means it must have a distinct idempotency ID.
  pendingContactEventId="";
 });
+
+async function loadIntelligence(){
+ const token=jwt,target=el("curated-enquiry-list");
+ target.replaceChildren();tell("intelligence-status","Loading…");
+ try{
+ const response=await fetch("/api/admin-intelligence",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+ const data=await response.json();
+ if(token!==jwt)return;
+ if(!response.ok||!Array.isArray(data.curatedEnquiries))throw Error("Enquiry data unavailable");
+ for(const r of data.curatedEnquiries)target.append(node("p",[r.reference,r.product_id,"Qty "+r.quantity,r.status,"Due "+watchedDate(r.response_due_at)].join(" · ")));
+ tell("intelligence-status",data.curatedEnquiries.length+" enquiries shown"+(data.truncated?" (limited to 100)":"")+". Intelligence storage not connected.");
+ }catch{if(token===jwt)tell("intelligence-status","Unable to load enquiries. No absence of enquiries inferred.");}
+}
+el("intelligence-refresh").addEventListener("click",loadIntelligence);

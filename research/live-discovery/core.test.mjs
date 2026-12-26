@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {demandReview,usable} from './evidence.mjs';
+import {occasionBrief,brandGate,criteria} from './occasion.mjs';
+const now=Date.parse('2026-12-25T00:00:00Z');
+const e={market:'AE',mode:'live',origin:'fixture-a',source:'https://example.com',measurement:'estimated',verification:'verified',retentionAllowed:true,observedAt:'2026-12-24',expiresAt:'2026-12-26',score:80,signal:'purchase'};
+test('synthetic evidence rejected',()=>assert.equal(usable({...e,mode:'synthetic'},'AE',now),false));
+test('expired and unauthorized evidence rejected',()=>{assert.equal(usable({...e,expiresAt:'2026-12-24'},'AE',now),false);assert.equal(usable({...e,retentionAllowed:false},'AE',now),false)});
+test('shared origin cannot inflate coverage',()=>assert.equal(demandReview([e,{...e,signal:'search'}],'AE',now).coverage,25));
+test('missing evidence is not reweighted',()=>assert.equal(demandReview([e],'AE',now).score,20));
+test('empty occasion blocked',()=>assert.equal(occasionBrief({}).status,'incomplete'));
+test('profit cannot bypass quality',()=>assert.equal(brandGate({contribution:1000}).status,'blocked'));
+test('approved fixture permits review only',()=>{const brief={occasion:'anniversary',relationship:'partner',intent:'gratitude',market:'AE',currency:'AED',budget:500};const reviews=Object.fromEntries(criteria.map(k=>[k,{status:'approved',evidenceIds:['fixture'],reviewerId:'fixture',expiresAt:'2026-12-26'}]));const r=brandGate({brief,reviews,contribution:20,now:new Date(now)});assert.equal(r.status,'founder_review');assert.equal(r.publicationAuthorized,false);assert.equal(r.purchaseAuthorized,false)});
