@@ -7,3 +7,6 @@ Canonical direction: MASTER_PLAN_V3.md. Draft PR #10; no main merge.
 - Founder approved free isolated Supabase development project occivo-intelligence-dev, Paris, ref zihhnlizyppfeikgnctb. Creation returned ACTIVE_HEALTHY; quoted $0/month. Production project unchanged.
 - Next: install tested private schema in development only, verify access restrictions, connect server-side read adapter, durable credit settlement and authenticated founder approvals. No production migration, paid discovery, paid Netlify agent or commercial actions.
 - Live India console search succeeded; UAE provider delivery_zip error unresolved; provider reuse rights and actual credit consumption not confirmed. No O4B-specific discovery runs.
+
+## Hosted development implementation
+Migration intelligence_development_baseline applied successfully to zihhnlizyppfeikgnctb using storage.sql, opportunity-bank.sql and opportunity-audit.sql. Verified nine tables, all RLS enabled, no anon SELECT or authenticated INSERT privileges. Security advisor returned nine informational RLS-without-policy findings, consistent with intentionally closed access. No application credentials or client policies provisioned; no live records seeded. Production untouched. Next: least-privilege server adapter, credit settlement, trusted snapshots and founder approvals.
