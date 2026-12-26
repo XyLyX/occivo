@@ -10,3 +10,6 @@ Canonical direction: MASTER_PLAN_V3.md. Draft PR #10; no main merge.
 
 ## Hosted development implementation
 Migration intelligence_development_baseline applied successfully to zihhnlizyppfeikgnctb using storage.sql, opportunity-bank.sql and opportunity-audit.sql. Verified nine tables, all RLS enabled, no anon SELECT or authenticated INSERT privileges. Security advisor returned nine informational RLS-without-policy findings, consistent with intentionally closed access. No application credentials or client policies provisioned; no live records seeded. Production untouched. Next: least-privilege server adapter, credit settlement, trusted snapshots and founder approvals.
+
+## Credit settlement
+Committed credit-settlement.sql c615bbb48944830bfc756e54e8522d6464d0bd64; applied credit_settlement_development to isolated dev project. SQL rollback test passed: reserve 60 of 100, uncertain holds balance 40, confirmed charge 25 releases 35, duplicate settlement returns false and balance remains 75. No operational credit balance seeded. Server connector and provider reconciliation remain pending; concurrency and over-reservation tests not yet run for settlement.
